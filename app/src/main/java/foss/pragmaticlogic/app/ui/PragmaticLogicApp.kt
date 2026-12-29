@@ -149,7 +149,10 @@ private fun DrillScreen(store: LocalPrefsStore) {
     val rightSlots = remember(runId, totalCount) {
         androidx.compose.runtime.mutableStateMapOf<Int, Boolean>()
     }
-    var wrongCount by remember(runId, totalCount) { mutableStateOf(0) }
+    val wrongEverSlots = remember(runId, totalCount) {
+        androidx.compose.runtime.mutableStateMapOf<Int, Boolean>()
+    }
+    val wrongCount = wrongEverSlots.size
     val missedSlots = remember(runId, totalCount) {
         androidx.compose.runtime.mutableStateMapOf<Int, Boolean>()
     }
@@ -186,7 +189,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
         } else {
             rightSlots.remove(slotIdx)
             missedSlots[slotIdx] = true
-            wrongCount += 1
+            wrongEverSlots[slotIdx] = true
         }
     }
 
