@@ -157,6 +157,22 @@ private fun DrillScreen(store: LocalPrefsStore) {
         androidx.compose.runtime.mutableStateMapOf<Int, Boolean>()
     }
 
+    val savedOrderByPos = remember(runId, totalCount) {
+        androidx.compose.runtime.mutableStateMapOf<Int, List<Int>>()
+    }
+    val savedChoiceByPos = remember(runId, totalCount) {
+        androidx.compose.runtime.mutableStateMapOf<Int, Int>()
+    }
+    val savedFeedbackByPos = remember(runId, totalCount) {
+        androidx.compose.runtime.mutableStateMapOf<Int, String>()
+    }
+    val savedAnsweredByPos = remember(runId, totalCount) {
+        androidx.compose.runtime.mutableStateMapOf<Int, Boolean>()
+    }
+    val savedVenn2ByPos = remember(runId, totalCount) {
+        androidx.compose.runtime.mutableStateMapOf<Int, foss.pragmaticlogic.app.core.model.VennState2>()
+    }
+
     val allRight = totalCount > 0 && rightSlots.size == totalCount && missedSlots.isEmpty()
     if (allRight) {
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -181,6 +197,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
     }
 
     val slot = history[pos]
+    val lockedCorrect = rightSlots[slot] == true
 
     fun markOutcome(slotIdx: Int, passed: Boolean) {
         if (passed) {
@@ -234,21 +251,19 @@ private fun DrillScreen(store: LocalPrefsStore) {
 
     if (slot < bank.size) {
         val q = bank[slot]
-        var venn2 by remember(runId, pos, q.id) {
-            mutableStateOf(foss.pragmaticlogic.app.core.model.VennState2())
-        }
-        var selectedOption by remember(runId, pos, q.id) { mutableStateOf<Int?>(null) }
-        var feedback by remember(runId, pos, q.id) { mutableStateOf<String?>(null) }
-        var answered by remember(runId, pos, q.id) { mutableStateOf(false) }
+        val venn2 = savedVenn2ByPos[pos] ?: foss.pragmaticlogic.app.core.model.VennState2()
+        val selectedOption = savedChoiceByPos[pos]
+        val feedback = savedFeedbackByPos[pos]
+        val answered = savedAnsweredByPos[pos] == true
 
         fun record(passed: Boolean, msg: String) {
             if (!answered) {
-                answered = true
+                savedAnsweredByPos[pos] = true
                 markOutcome(slot, passed)
                 val cur = store.loadProgress(q.stationNumber)
                 store.saveProgress(SessionEngine.recordAttempt(cur, passed, dayEpoch = 0L))
             }
-            feedback = msg
+            savedFeedbackByPos[pos] = msg
         }
 
         Text("${q.part.label} · Station ${q.stationNumber}", style = MaterialTheme.typography.labelLarge)
@@ -258,17 +273,23 @@ private fun DrillScreen(store: LocalPrefsStore) {
             is LogicQuestion.Shade2Question -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
+                        enabled = !lockedCorrect,
                         onClick = {
-                            val ok = venn2.shaded == q.expectedShaded
-                            record(ok, if (ok) "Correct." else "Check the shaded region inside the circles.")
+                            if (!lockedCorrect) {
+                                val ok = venn2.shaded == q.expectedShaded
+                                record(ok, if (ok) "Correct." else "Check the shaded region inside the circles.")
+                            }
                         }
                     ) {
                         Text("Check")
                     }
                     androidx.compose.material3.OutlinedButton(
+                        enabled = !lockedCorrect,
                         onClick = {
-                            venn2 = foss.pragmaticlogic.app.core.model.VennState2()
-                            feedback = null
+                            if (!lockedCorrect) {
+                                savedVenn2ByPos[pos] = foss.pragmaticlogic.app.core.model.VennState2()
+                                savedFeedbackByPos.remove(pos)
+                            }
                         }
                     ) {
                         Text("Clear")
@@ -278,10 +299,10 @@ private fun DrillScreen(store: LocalPrefsStore) {
                 Venn2DiagramCanvas(
                     state = venn2,
                     onRegionTap = { region: VennRegion2 ->
-                        if (region != VennRegion2.OUTSIDE) {
+                        if (!lockedCorrect && region != VennRegion2.OUTSIDE) {
                             val next = if (region in venn2.shaded) venn2.shaded - region else venn2.shaded + region
-                            venn2 = venn2.copy(shaded = next)
-                            feedback = null
+                            savedVenn2ByPos[pos] = venn2.copy(shaded = next)
+                            savedFeedbackByPos.remove(pos)
                         }
                     },
                 )
@@ -289,19 +310,23 @@ private fun DrillScreen(store: LocalPrefsStore) {
 
             is LogicQuestion.Syllogism3Question -> {
                 val premiseState = remember(q.id) { VennLogicEngine.diagramPremises3(q.premises) }
-                val verdicts = remember(runId, pos, q.id) { SyllogismCheckResult.entries.shuffled() }
+                val allVerdicts = SyllogismCheckResult.entries
+                val order = savedOrderByPos.getOrPut(pos) { allVerdicts.indices.shuffled() }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    verdicts.forEachIndexed { i, verdict ->
+                    order.forEachIndexed { i, origIdx ->
+                        val verdict = allVerdicts[origIdx]
                         ChoiceShineButton(
                             label = verdict.name.replace('_', ' '),
                             selected = selectedOption == i,
                             onClick = {
-                                selectedOption = i
-                                val ok = verdict == q.expectedResult
-                                record(ok, if (ok) "Correct." else "Expected: ${q.expectedResult.name.replace('_', ' ')}")
+                                if (!lockedCorrect) {
+                                    savedChoiceByPos[pos] = i
+                                    val ok = verdict == q.expectedResult
+                                    record(ok, if (ok) "Correct." else "Expected: ${q.expectedResult.name.replace('_', ' ')}")
+                                }
                             },
                         )
                     }
@@ -311,20 +336,19 @@ private fun DrillScreen(store: LocalPrefsStore) {
             }
 
             is LogicQuestion.MultipleChoiceQuestion -> {
-                val shuffled = remember(runId, pos, q.id) {
-                    val order = q.choices.indices.shuffled()
-                    Pair(order.map { q.choices[it] }, order.indexOf(q.correctIndex))
-                }
-                val opts = shuffled.first
-                val rightIdx = shuffled.second
+                val order = savedOrderByPos.getOrPut(pos) { q.choices.indices.shuffled() }
+                val opts = order.map { q.choices[it] }
+                val rightIdx = order.indexOf(q.correctIndex)
                 opts.forEachIndexed { i, label ->
                     ChoiceShineButton(
                         label = label,
                         selected = selectedOption == i,
                         onClick = {
-                            selectedOption = i
-                            val ok = i == rightIdx
-                            record(ok, if (ok) "Correct." else "Answer: ${opts[rightIdx]}")
+                            if (!lockedCorrect) {
+                                savedChoiceByPos[pos] = i
+                                val ok = i == rightIdx
+                                record(ok, if (ok) "Correct." else "Answer: ${opts[rightIdx]}")
+                            }
                         },
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -334,15 +358,12 @@ private fun DrillScreen(store: LocalPrefsStore) {
         }
     } else {
         val item = extras[slot - bank.size]
-        val shuffled = remember(runId, pos, item.id) {
-            val order = item.options.indices.shuffled()
-            Pair(order.map { item.options[it] }, order.indexOf(item.answerIndex))
-        }
-        val opts = shuffled.first
-        val rightIdx = shuffled.second
-        var selected by remember(runId, pos, item.id) { mutableStateOf<Int?>(null) }
-        var feedback by remember(runId, pos, item.id) { mutableStateOf<String?>(null) }
-        var answered by remember(runId, pos, item.id) { mutableStateOf(false) }
+        val order = savedOrderByPos.getOrPut(pos) { item.options.indices.shuffled() }
+        val opts = order.map { item.options[it] }
+        val rightIdx = order.indexOf(item.answerIndex)
+        val selected = savedChoiceByPos[pos]
+        val feedback = savedFeedbackByPos[pos]
+        val answered = savedAnsweredByPos[pos] == true
 
         Text(item.unit, style = MaterialTheme.typography.labelLarge)
         Text(item.prompt, style = MaterialTheme.typography.bodyLarge)
@@ -351,16 +372,18 @@ private fun DrillScreen(store: LocalPrefsStore) {
                 label = label,
                 selected = selected == i,
                 onClick = {
-                    selected = i
-                    val ok = i == rightIdx
-                    if (!answered) {
-                        answered = true
-                        markOutcome(slot, ok)
-                    }
-                    feedback = if (ok) {
-                        "Correct. ${item.rationale}"
-                    } else {
-                        "Answer: ${opts[rightIdx]} — ${item.rationale}"
+                    if (!lockedCorrect) {
+                        savedChoiceByPos[pos] = i
+                        val ok = i == rightIdx
+                        if (!answered) {
+                            savedAnsweredByPos[pos] = true
+                            markOutcome(slot, ok)
+                        }
+                        savedFeedbackByPos[pos] = if (ok) {
+                            "Correct. ${item.rationale}"
+                        } else {
+                            "Answer: ${opts[rightIdx]} — ${item.rationale}"
+                        }
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
