@@ -1,0 +1,11 @@
+Third-Party Notices & Reference Citations
+----------------------------------------
+1. Venn-Diagram-Lab (derived base SVG geometry only)
+   Source: ZoliQua/Venn-Diagram-Lab
+   License: MIT License
+   Modifications: Stripped color/opacity styling and count text layers, added
+   UniverseFrame, and added S/P/M categorical labels.
+
+2. Reference Citations (no code or text copied)
+   - Fallacy.in
+   - fallacyfiles.org

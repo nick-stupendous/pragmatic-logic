@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" x="0px" y="0px" style="enable-background:new 0 0 700 700;" xml:space="preserve" viewBox="0 0 700 700">
+<g id="Shapes">
+	<rect id="UniverseFrame" x="12.0" y="12.0" width="676.0" height="676.0" fill="none" stroke="#000000" stroke-width="2" /><circle id="ShapeA" style="fill:none;stroke:#000000;stroke-width:3;stroke-miterlimit:10;" cx="269.7" cy="336.2" r="173.8" />
+	<circle id="ShapeB" style="fill:none;stroke:#000000;stroke-width:3;stroke-miterlimit:10;" cx="444.3" cy="335.9" r="173.8" />
+</g>
+<g id="LogicLabels"><text id="LabelS" x="269.7" y="145" fill="#000000" font-family="sans-serif" font-size="36" font-weight="700" text-anchor="middle">S</text><text id="LabelP" x="430.3" y="145" fill="#000000" font-family="sans-serif" font-size="36" font-weight="700" text-anchor="middle">P</text></g></svg>
