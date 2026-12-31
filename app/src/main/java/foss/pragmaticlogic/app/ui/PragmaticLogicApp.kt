@@ -139,7 +139,7 @@ private fun HomeScreen(store: LocalPrefsStore, onStartDrill: () -> Unit) {
 private fun DrillScreen(store: LocalPrefsStore) {
     val bank = remember { LogicQuestionBank.questions }
     val extras = remember { foss.pragmaticlogic.app.data.content.OriginalLogicDrillBank.items }
-    val totalCount = bank.size + extras.size
+    val totalCount = extras.size
 
     var runId by remember { mutableStateOf(0) }
     val history = remember(runId, totalCount) {
@@ -272,7 +272,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
         return
     }
 
-    if (slot < bank.size) {
+    if (false) {
         val q = bank[slot]
         val venn2 = savedVenn2ByPos[pos] ?: foss.pragmaticlogic.app.core.model.VennState2()
         val selectedOption = savedChoiceByPos[pos]
@@ -380,7 +380,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
             }
         }
     } else {
-        val item = extras[slot - bank.size]
+        val item = extras[slot]
         val order = savedOrderByPos.getOrPut(pos) { item.options.indices.shuffled() }
         val opts = order.map { item.options[it] }
         val rightIdx = order.indexOf(item.answerIndex)
