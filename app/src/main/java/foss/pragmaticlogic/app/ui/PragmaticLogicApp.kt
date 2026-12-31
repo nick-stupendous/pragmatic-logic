@@ -181,7 +181,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = if (wrongCount == 0) "Congrats, Now You Can Analyze Human and Linguistical Errors Like Freud, and Can Think Like Aristotle" else "Cleared every missed question.",
+                    text = "Congrats, Now You Can Analyze Human and Linguistical Errors Like Freud, and Can Think Like Aristotle",
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
