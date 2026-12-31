@@ -48,6 +48,7 @@ private fun CircleSpec.contains(px: Float, py: Float): Boolean =
 
 @Composable
 fun Venn2DiagramCanvas(
+    interactive: Boolean = true,
     state: VennState2,
     modifier: Modifier = Modifier,
     strokeColor: Color = MaterialTheme.colorScheme.onSurface,
@@ -62,7 +63,7 @@ fun Venn2DiagramCanvas(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1.05f)
-            .pointerInput(onRegionTap) {
+            .then(if (interactive) Modifier.pointerInput(onRegionTap) {
                 if (onRegionTap == null) return@pointerInput
                 detectTapGestures { tap ->
                     val scale = min(size.width, size.height) / 700f
@@ -78,6 +79,7 @@ fun Venn2DiagramCanvas(
                     }
                 }
             }
+            else Modifier)
     ) {
         val scale = min(size.width, size.height) / 700f
         val sPath = circlePath(sSpec, scale)
@@ -120,6 +122,7 @@ fun Venn2DiagramCanvas(
 
 @Composable
 fun Venn3DiagramCanvas(
+    interactive: Boolean = true,
     state: VennState3,
     modifier: Modifier = Modifier,
     strokeColor: Color = MaterialTheme.colorScheme.onSurface,
@@ -135,7 +138,7 @@ fun Venn3DiagramCanvas(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1.0f)
-            .pointerInput(onRegionTap) {
+            .then(if (interactive) Modifier.pointerInput(onRegionTap) {
                 if (onRegionTap == null) return@pointerInput
                 detectTapGestures { tap ->
                     val scale = min(size.width, size.height) / 700f
@@ -156,6 +159,7 @@ fun Venn3DiagramCanvas(
                     }
                 }
             }
+            else Modifier)
     ) {
         val scale = min(size.width, size.height) / 700f
         val sPath = circlePath(sSpec, scale)
