@@ -137,7 +137,7 @@ fun DrillVennAttachment(
     runId: Int = 0,
     onScore: (Double) -> Unit = {},
 ) {
-    VennProgressLedger.ensureRun(runId, twoCircleSpecs.keys + threeCircleSpecs.keys)
+    VennProgressLedger.ensureRun(runId, twoCircleSpecs.keys)
     if (questionId in VennProgressLedger.mcOnlyIds) return
     val saved = VennProgressLedger.attempts[questionId] ?: LockedVennAttempt()
 
