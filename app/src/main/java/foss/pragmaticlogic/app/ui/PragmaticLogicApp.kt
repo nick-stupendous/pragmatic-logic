@@ -154,6 +154,9 @@ private fun DrillScreen(store: LocalPrefsStore) {
     val wrongSlots = remember(runId, totalCount) {
         androidx.compose.runtime.mutableStateMapOf<Int, Boolean>()
     }
+    val scoreBySlot = remember(runId, totalCount) {
+        androidx.compose.runtime.mutableStateMapOf<Int, Double>()
+    }
 
     val savedOrderByPos = remember(runId, totalCount) {
         androidx.compose.runtime.mutableStateMapOf<Int, List<Int>>()
@@ -171,9 +174,18 @@ private fun DrillScreen(store: LocalPrefsStore) {
         androidx.compose.runtime.mutableStateMapOf<Int, foss.pragmaticlogic.app.core.model.VennState2>()
     }
 
+    val doneSlots = (rightSlots.keys + wrongSlots.keys + scoreBySlot.keys).toSet()
+    val doneCount = doneSlots.size
+    val rightScore = doneSlots.sumOf { s ->
+        scoreBySlot[s] ?: if (rightSlots[s] == true) 1.0 else 0.0
+    }
+    val wrongScore = (doneCount - rightScore).coerceAtLeast(0.0)
+    fun fmtPts(v: Double): String = java.math.BigDecimal.valueOf(v)
+        .setScale(2, java.math.RoundingMode.HALF_UP)
+        .stripTrailingZeros()
+        .toPlainString()
     val rightCount = rightSlots.size
-    val wrongCount = wrongSlots.size
-    val doneCount = rightCount + wrongCount
+    val wrongCount = if (wrongScore > 0.0) maxOf(wrongSlots.size, 1) else 0
     val finished = totalCount > 0 && doneCount == totalCount
 
     val slot = history[pos]
@@ -183,9 +195,11 @@ private fun DrillScreen(store: LocalPrefsStore) {
         if (passed) {
             wrongSlots.remove(slotIdx)
             rightSlots[slotIdx] = true
+            scoreBySlot[slotIdx] = 1.0
         } else {
             rightSlots.remove(slotIdx)
             wrongSlots[slotIdx] = true
+            scoreBySlot.putIfAbsent(slotIdx, 0.0)
         }
     }
 
@@ -211,7 +225,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
     }
 
     Text(
-        text = "Right: $rightCount/$totalCount · Wrong: $wrongCount/$totalCount",
+        text = "Right: ${fmtPts(rightScore)}/$totalCount · Wrong: ${fmtPts(wrongScore)}/$totalCount",
         style = MaterialTheme.typography.labelLarge,
     )
 
@@ -261,7 +275,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
                     )
                 }
                 Text(
-                    text = "Done: $doneCount/$totalCount · Right: $rightCount/$totalCount · Wrong: $wrongCount/$totalCount",
+                    text = "Done: $doneCount/$totalCount · Right: ${fmtPts(rightScore)}/$totalCount · Wrong: ${fmtPts(wrongScore)}/$totalCount",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Button(onClick = { runId += 1 }) {
@@ -390,7 +404,20 @@ private fun DrillScreen(store: LocalPrefsStore) {
 
         Text(item.unit, style = MaterialTheme.typography.labelLarge)
         Text(item.prompt, style = MaterialTheme.typography.bodyLarge)
-        foss.pragmaticlogic.app.ui.components.DrillVennAttachment(questionId = item.id)
+        foss.pragmaticlogic.app.ui.components.DrillVennAttachment(
+            questionId = item.id,
+            onScore = { pts ->
+                val clamped = pts.coerceIn(0.0, 1.0)
+                scoreBySlot[slot] = clamped
+                if (clamped >= 1.0) {
+                    wrongSlots.remove(slot)
+                    rightSlots[slot] = true
+                } else {
+                    rightSlots.remove(slot)
+                    wrongSlots[slot] = true
+                }
+            },
+        )
         opts.forEachIndexed { i, label ->
             ChoiceShineButton(
                 label = label,

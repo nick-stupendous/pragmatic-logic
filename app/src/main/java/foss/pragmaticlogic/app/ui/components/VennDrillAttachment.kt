@@ -221,6 +221,7 @@ private val threeCircleSpecs = mapOf(
 fun DrillVennAttachment(
     questionId: String,
     modifier: Modifier = Modifier,
+    onScore: (Double) -> Unit = {},
 ) {
     val spec2 = twoCircleSpecs[questionId]
     if (spec2 != null) {
@@ -272,6 +273,7 @@ fun DrillVennAttachment(
                         verdictCorrect = null,
                         wrongMarkKind = wrongKind,
                     )
+                    onScore(previewPts)
                     diagramFeedback = when {
                         ok -> "Diagram matched (1.0 pt). Now pick Valid / Invalid / Existential."
                         wrongKind -> "Extra/wrong shade or X (-0.25 penalty; current diagram score: $previewPts pt, 0.25/0.5 with verdict). ${spec2.note}"
@@ -306,6 +308,7 @@ fun DrillVennAttachment(
                             verdictCorrect = ok,
                             wrongMarkKind = wrongKind,
                         )
+                        onScore(pts)
                         statusFeedback = if (ok) {
                             "$label — Correct (Score: $pts pt). ${spec2.note}"
                         } else {
@@ -376,6 +379,7 @@ fun DrillVennAttachment(
                         verdictCorrect = null,
                         wrongMarkKind = wrongKind,
                     )
+                    onScore(previewPts)
                     diagramFeedback = when {
                         ok -> "Diagram matched (1.0 pt). Now pick Valid / Invalid / Existential."
                         wrongKind -> "Extra/wrong shade or X (-0.25 penalty; current diagram score: $previewPts pt, 0.25/0.5 with verdict). ${spec3.note}"
@@ -410,6 +414,7 @@ fun DrillVennAttachment(
                             verdictCorrect = ok,
                             wrongMarkKind = wrongKind,
                         )
+                        onScore(pts)
                         statusFeedback = if (ok) {
                             "$label — Correct (Score: $pts pt). ${spec3.note}"
                         } else {
