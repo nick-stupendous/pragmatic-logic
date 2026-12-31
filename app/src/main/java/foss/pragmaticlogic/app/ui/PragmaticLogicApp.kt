@@ -146,14 +146,12 @@ private fun DrillScreen(store: LocalPrefsStore) {
         androidx.compose.runtime.mutableStateListOf(kotlin.random.Random.nextInt(totalCount))
     }
     var pos by remember(runId, totalCount) { mutableStateOf(0) }
+
+    // Strictly disjoint maps so rightCount + wrongCount == doneCount <= totalCount always
     val rightSlots = remember(runId, totalCount) {
         androidx.compose.runtime.mutableStateMapOf<Int, Boolean>()
     }
-    val wrongEverSlots = remember(runId, totalCount) {
-        androidx.compose.runtime.mutableStateMapOf<Int, Boolean>()
-    }
-    val wrongCount = wrongEverSlots.size
-    val missedSlots = remember(runId, totalCount) {
+    val wrongSlots = remember(runId, totalCount) {
         androidx.compose.runtime.mutableStateMapOf<Int, Boolean>()
     }
 
@@ -173,46 +171,21 @@ private fun DrillScreen(store: LocalPrefsStore) {
         androidx.compose.runtime.mutableStateMapOf<Int, foss.pragmaticlogic.app.core.model.VennState2>()
     }
 
-    val allRight = totalCount > 0 && rightSlots.size == totalCount && missedSlots.isEmpty()
-    if (allRight) {
-        Card(modifier = Modifier.fillMaxWidth()) {
-            androidx.compose.foundation.layout.Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = "Congrats, Now You Can Analyze Human and Linguistical Errors Like Freud, and Can Think Like Aristotle",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                if (wrongCount >= 5) {
-                    Text(
-                        text = "even the most brilliant and analytical minds made mistakes, to get to where they are at today",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                Text(
-                    text = "Right: ${rightSlots.size} / $totalCount · Wrong: $wrongCount",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Button(onClick = { runId += 1 }) {
-                    Text("Restart Quiz")
-                }
-            }
-        }
-        return
-    }
+    val rightCount = rightSlots.size
+    val wrongCount = wrongSlots.size
+    val doneCount = rightCount + wrongCount
+    val finished = totalCount > 0 && doneCount == totalCount
 
     val slot = history[pos]
     val lockedCorrect = rightSlots[slot] == true
 
     fun markOutcome(slotIdx: Int, passed: Boolean) {
         if (passed) {
+            wrongSlots.remove(slotIdx)
             rightSlots[slotIdx] = true
-            missedSlots.remove(slotIdx)
         } else {
             rightSlots.remove(slotIdx)
-            missedSlots[slotIdx] = true
-            wrongEverSlots[slotIdx] = true
+            wrongSlots[slotIdx] = true
         }
     }
 
@@ -221,12 +194,14 @@ private fun DrillScreen(store: LocalPrefsStore) {
             pos += 1
             return
         }
-        val unseen = (0 until totalCount).filter { rightSlots[it] != true && missedSlots[it] != true && it != slot }
-        val retryMissed = missedSlots.keys.filter { it != slot }
+        val unseen = (0 until totalCount).filter {
+            rightSlots[it] != true && wrongSlots[it] != true && it != slot
+        }
+        val retryMissed = wrongSlots.keys.filter { it != slot }
         val pool = when {
             unseen.isNotEmpty() -> unseen
             retryMissed.isNotEmpty() -> retryMissed
-            missedSlots.containsKey(slot) -> listOf(slot)
+            wrongSlots.containsKey(slot) -> listOf(slot)
             else -> emptyList()
         }
         if (pool.isNotEmpty()) {
@@ -236,7 +211,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
     }
 
     Text(
-        text = "Right: ${rightSlots.size}/$totalCount · Wrong: $wrongCount",
+        text = "Right: $rightCount/$totalCount · Wrong: $wrongCount/$totalCount",
         style = MaterialTheme.typography.labelLarge,
     )
 
@@ -250,9 +225,47 @@ private fun DrillScreen(store: LocalPrefsStore) {
         ) {
             Text("Previous")
         }
-        Button(onClick = { goRandomNext() }) {
-            Text("Next")
+        if (finished) {
+            Card {
+                Text(
+                    text = "$doneCount/$totalCount",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        } else {
+            Button(onClick = { goRandomNext() }) {
+                Text("Next")
+            }
         }
+    }
+
+    if (finished) {
+        Card(modifier = Modifier.fillMaxWidth()) {
+            androidx.compose.foundation.layout.Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "Congrats, Now You Can Analyze Human and Linguistical Errors Like Freud, and Can Think Like Aristotle",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                if (wrongCount > 0) {
+                    Text(
+                        text = "even the most brilliant and analytical minds made mistakes, to get to where they are at today",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Text(
+                    text = "Done: $doneCount/$totalCount · Right: $rightCount/$totalCount · Wrong: $wrongCount/$totalCount",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Button(onClick = { runId += 1 }) {
+                    Text("Restart Quiz")
+                }
+            }
+        }
+        return
     }
 
     if (slot < bank.size) {
