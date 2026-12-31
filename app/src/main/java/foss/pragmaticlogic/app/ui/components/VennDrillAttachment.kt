@@ -153,7 +153,7 @@ fun DrillVennAttachment(
 
         Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "Step 1 — Shade or place X first (locks on first Check). Scoring: 1.0 exact, 0.5 verdict only, 0.25 mark penalty/wrong.",
+                text = "Step 1 — Shade or place X first. Scoring: 1.0 exact, 0.5 verdict only, 0.25 mark penalty/wrong.",
                 style = MaterialTheme.typography.labelMedium,
             )
             Venn2DiagramCanvas(
@@ -200,10 +200,10 @@ fun DrillVennAttachment(
                                 wrongMarkKind = wrongKind,
                             )
                             val msg = when {
-                                ok -> "Diagram locked: matched (1.0 pt). Now pick Valid / Invalid / Existential."
-                                wrongKind -> "Diagram locked: extra/wrong shade or X (-0.25 penalty; score: $pts pt). ${spec2.note}"
-                                !hasMarks -> "Diagram locked: no shade or X entered (score: $pts pt). ${spec2.note}"
-                                else -> "Diagram locked: incomplete diagram (score: $pts pt). ${spec2.note}"
+                                ok -> "Diagram matched (1.0 pt). Now pick Valid / Invalid / Existential."
+                                wrongKind -> "Extra/wrong shade or X (-0.25 penalty; score: $pts pt). ${spec2.note}"
+                                !hasMarks -> "No shade or X entered (score: $pts pt). ${spec2.note}"
+                                else -> "Incomplete diagram (score: $pts pt). ${spec2.note}"
                             }
                             VennProgressLedger.attempts[questionId] = saved.copy(
                                 diagramChecked = true,
@@ -216,7 +216,7 @@ fun DrillVennAttachment(
                         }
                     },
                 ) {
-                    Text(if (saved.diagramChecked) "Locked" else "Check")
+                    Text("Check")
                 }
                 OutlinedButton(
                     enabled = !saved.diagramChecked,
@@ -261,9 +261,9 @@ fun DrillVennAttachment(
                                     wrongMarkKind = wrongKind,
                                 )
                                 val msg = if (ok) {
-                                    "$label — Locked (Score: $pts pt). ${spec2.note}"
+                                    "$label — Correct (Score: $pts pt). ${spec2.note}"
                                 } else {
-                                    "Picked $label; expected ${spec2.correctStatus} — Locked (Score: $pts pt). ${spec2.note}"
+                                    "Picked $label; expected ${spec2.correctStatus} (Score: $pts pt). ${spec2.note}"
                                 }
                                 VennProgressLedger.attempts[questionId] = saved.copy(
                                     verdictPicked = label,
@@ -274,7 +274,7 @@ fun DrillVennAttachment(
                             }
                         },
                     ) {
-                        Text(if (picked) "$label (Locked)" else label)
+                        Text(label)
                     }
                 }
             }
@@ -293,7 +293,7 @@ fun DrillVennAttachment(
 
         Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "Step 1 — Toggle premise shading or boundary X first (locks on first Check). Scoring: 1.0 exact, 0.5 verdict only, 0.25 mark penalty/wrong.",
+                text = "Step 1 — Toggle premise shading or boundary X first. Scoring: 1.0 exact, 0.5 verdict only, 0.25 mark penalty/wrong.",
                 style = MaterialTheme.typography.labelMedium,
             )
             Venn3DiagramCanvas(modifier = Modifier.fillMaxWidth().clipToBounds(), interactive = !saved.diagramChecked, state = state3)
@@ -345,10 +345,10 @@ fun DrillVennAttachment(
                                 wrongMarkKind = wrongKind,
                             )
                             val msg = when {
-                                ok -> "Diagram locked: matched (1.0 pt). Now pick Valid / Invalid / Existential."
-                                wrongKind -> "Diagram locked: extra/wrong shade or X (-0.25 penalty; score: $pts pt). ${spec3.note}"
-                                !hasMarks -> "Diagram locked: no shade or X entered (score: $pts pt). ${spec3.note}"
-                                else -> "Diagram locked: incomplete diagram (score: $pts pt). ${spec3.note}"
+                                ok -> "Diagram matched (1.0 pt). Now pick Valid / Invalid / Existential."
+                                wrongKind -> "Extra/wrong shade or X (-0.25 penalty; score: $pts pt). ${spec3.note}"
+                                !hasMarks -> "No shade or X entered (score: $pts pt). ${spec3.note}"
+                                else -> "Incomplete diagram (score: $pts pt). ${spec3.note}"
                             }
                             VennProgressLedger.attempts[questionId] = saved.copy(
                                 diagramChecked = true,
@@ -361,7 +361,7 @@ fun DrillVennAttachment(
                         }
                     },
                 ) {
-                    Text(if (saved.diagramChecked) "Locked" else "Check")
+                    Text("Check")
                 }
                 OutlinedButton(
                     enabled = !saved.diagramChecked,
@@ -406,9 +406,9 @@ fun DrillVennAttachment(
                                     wrongMarkKind = wrongKind,
                                 )
                                 val msg = if (ok) {
-                                    "$label — Locked (Score: $pts pt). ${spec3.note}"
+                                    "$label — Correct (Score: $pts pt). ${spec3.note}"
                                 } else {
-                                    "Picked $label; expected ${spec3.correctStatus} — Locked (Score: $pts pt). ${spec3.note}"
+                                    "Picked $label; expected ${spec3.correctStatus} (Score: $pts pt). ${spec3.note}"
                                 }
                                 VennProgressLedger.attempts[questionId] = saved.copy(
                                     verdictPicked = label,
@@ -419,7 +419,7 @@ fun DrillVennAttachment(
                             }
                         },
                     ) {
-                        Text(if (picked) "$label (Locked)" else label)
+                        Text(label)
                     }
                 }
             }
