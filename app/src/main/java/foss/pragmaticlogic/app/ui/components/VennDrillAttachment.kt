@@ -40,10 +40,15 @@ private data class Expected3(
     val note: String,
 )
 
-private fun scoreVenn(diagramMatched: Boolean, verdictCorrect: Boolean): Double = when {
-    diagramMatched -> 1.0
+private fun scoreVenn(
+    diagramMatched: Boolean,
+    hasMarks: Boolean,
+    verdictCorrect: Boolean,
+): Double = when {
+    verdictCorrect && diagramMatched -> 1.0
     verdictCorrect -> 0.5
-    else -> 0.25
+    hasMarks -> 0.25
+    else -> 0.0
 }
 
 private val twoCircleSpecs = mapOf(
@@ -218,7 +223,7 @@ fun DrillVennAttachment(
                 spec2.statusOptions.forEach { label ->
                     OutlinedButton(onClick = {
                         val ok = label == spec2.correctStatus
-                        val pts = scoreVenn(diagramMatched = diagramMatched, verdictCorrect = ok)
+                        val pts = scoreVenn(diagramMatched = diagramMatched, hasMarks = userShaded.isNotEmpty() || userXs.isNotEmpty(), verdictCorrect = ok)
                         statusFeedback = if (ok) {
                             "$label — Correct (Score: $pts pt). ${spec2.note}"
                         } else {
@@ -308,7 +313,7 @@ fun DrillVennAttachment(
                 spec3.statusOptions.forEach { label ->
                     OutlinedButton(onClick = {
                         val ok = label == spec3.correctStatus
-                        val pts = scoreVenn(diagramMatched = diagramMatched, verdictCorrect = ok)
+                        val pts = scoreVenn(diagramMatched = diagramMatched, hasMarks = userShaded.isNotEmpty() || userBounds.isNotEmpty(), verdictCorrect = ok)
                         statusFeedback = if (ok) {
                             "$label — Correct (Score: $pts pt). ${spec3.note}"
                         } else {
