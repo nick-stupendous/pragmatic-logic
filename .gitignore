@@ -3,3 +3,5 @@
 *.keystore
 app/build/
 .gradle/
+.kotlin/
+build/
