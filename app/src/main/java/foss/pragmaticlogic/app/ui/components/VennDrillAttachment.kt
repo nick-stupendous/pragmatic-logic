@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -154,6 +155,7 @@ fun DrillVennAttachment(
                 style = MaterialTheme.typography.labelMedium,
             )
             Venn2DiagramCanvas(
+                modifier = Modifier.height(220.dp),
                 interactive = !saved.diagramChecked,
                 state = state2,
                 onRegionTap = { region ->
@@ -292,7 +294,7 @@ fun DrillVennAttachment(
                 text = "Step 1 — Toggle premise shading or boundary X first (locks on first Check). Scoring: 1.0 exact, 0.5 verdict only, 0.25 mark penalty/wrong.",
                 style = MaterialTheme.typography.labelMedium,
             )
-            Venn3DiagramCanvas(interactive = !saved.diagramChecked, state = state3)
+            Venn3DiagramCanvas(modifier = Modifier.height(220.dp), interactive = !saved.diagramChecked, state = state3)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),

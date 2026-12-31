@@ -20,6 +20,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -137,6 +139,10 @@ private fun HomeScreen(store: LocalPrefsStore, onStartDrill: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DrillScreen(store: LocalPrefsStore) {
+    androidx.compose.foundation.layout.Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
     val bank = remember { LogicQuestionBank.questions }
     val extras = remember { foss.pragmaticlogic.app.data.content.OriginalLogicDrillBank.items }
     val totalCount = extras.size
@@ -443,8 +449,8 @@ private fun DrillScreen(store: LocalPrefsStore) {
         }
         feedback?.let { Text(it) }
     }
+    }
 }
-
 
 @Composable
 private fun ReferenceDeckScreen() {
