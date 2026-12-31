@@ -44,11 +44,16 @@ private fun scoreVenn(
     diagramMatched: Boolean,
     hasMarks: Boolean,
     verdictCorrect: Boolean,
-): Double = when {
-    verdictCorrect && diagramMatched -> 1.0
-    verdictCorrect -> 0.5
-    hasMarks -> 0.25
-    else -> 0.0
+    wrongMarkKind: Boolean,
+): Double {
+    val base = when {
+        verdictCorrect && diagramMatched -> 1.0
+        verdictCorrect -> 0.5
+        hasMarks -> 0.25
+        else -> 0.0
+    }
+    val penalty = if (wrongMarkKind) 0.25 else 0.0
+    return (base - penalty).coerceAtLeast(0.0)
 }
 
 private val twoCircleSpecs = mapOf(
@@ -223,7 +228,13 @@ fun DrillVennAttachment(
                 spec2.statusOptions.forEach { label ->
                     OutlinedButton(onClick = {
                         val ok = label == spec2.correctStatus
-                        val pts = scoreVenn(diagramMatched = diagramMatched, hasMarks = userShaded.isNotEmpty() || userXs.isNotEmpty(), verdictCorrect = ok)
+                        val wrongKind = (userShaded - spec2.shaded).isNotEmpty() || (userXs - spec2.xRegions).isNotEmpty()
+                        val pts = scoreVenn(
+                            diagramMatched = diagramMatched,
+                            hasMarks = userShaded.isNotEmpty() || userXs.isNotEmpty(),
+                            verdictCorrect = ok,
+                            wrongMarkKind = wrongKind,
+                        )
                         statusFeedback = if (ok) {
                             "$label — Correct (Score: $pts pt). ${spec2.note}"
                         } else {
@@ -313,7 +324,13 @@ fun DrillVennAttachment(
                 spec3.statusOptions.forEach { label ->
                     OutlinedButton(onClick = {
                         val ok = label == spec3.correctStatus
-                        val pts = scoreVenn(diagramMatched = diagramMatched, hasMarks = userShaded.isNotEmpty() || userBounds.isNotEmpty(), verdictCorrect = ok)
+                        val wrongKind = (userShaded - spec3.shaded).isNotEmpty() || (userBounds - spec3.xBoundaries).isNotEmpty()
+                        val pts = scoreVenn(
+                            diagramMatched = diagramMatched,
+                            hasMarks = userShaded.isNotEmpty() || userBounds.isNotEmpty(),
+                            verdictCorrect = ok,
+                            wrongMarkKind = wrongKind,
+                        )
                         statusFeedback = if (ok) {
                             "$label — Correct (Score: $pts pt). ${spec3.note}"
                         } else {
