@@ -215,17 +215,19 @@ private fun DrillScreen(store: LocalPrefsStore) {
         style = MaterialTheme.typography.labelLarge,
     )
 
-    Row(
+    androidx.compose.foundation.layout.Box(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         androidx.compose.material3.OutlinedButton(
             onClick = { if (pos > 0) pos -= 1 },
             enabled = pos > 0,
+            modifier = Modifier.align(androidx.compose.ui.Alignment.CenterStart),
         ) {
             Text("Previous")
         }
-        Card {
+        Card(
+            modifier = Modifier.align(androidx.compose.ui.Alignment.Center),
+        ) {
             Text(
                 text = "$doneCount/$totalCount",
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -233,7 +235,10 @@ private fun DrillScreen(store: LocalPrefsStore) {
             )
         }
         if (!finished) {
-            Button(onClick = { goRandomNext() }) {
+            Button(
+                onClick = { goRandomNext() },
+                modifier = Modifier.align(androidx.compose.ui.Alignment.CenterEnd),
+            ) {
                 Text("Next")
             }
         }
