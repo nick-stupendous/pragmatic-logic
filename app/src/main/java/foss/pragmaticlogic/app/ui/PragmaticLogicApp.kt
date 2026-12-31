@@ -413,6 +413,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
             )
         }
         feedback?.let { Text(it) }
+        foss.pragmaticlogic.app.ui.components.DrillVennAttachment(questionId = item.id)
     }
 }
 
