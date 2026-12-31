@@ -55,11 +55,13 @@ private data class LockedVennAttempt(
 private object VennProgressLedger {
     var activeRunId: Int = -1
     val attempts = mutableStateMapOf<String, LockedVennAttempt>()
+    var mcOnlyIds: Set<String> = emptySet()
 
-    fun ensureRun(runId: Int) {
+    fun ensureRun(runId: Int, allVennIds: Collection<String>) {
         if (activeRunId != runId) {
             activeRunId = runId
             attempts.clear()
+            mcOnlyIds = allVennIds.shuffled().take(7).toSet()
         }
     }
 }
@@ -135,7 +137,8 @@ fun DrillVennAttachment(
     runId: Int = 0,
     onScore: (Double) -> Unit = {},
 ) {
-    VennProgressLedger.ensureRun(runId)
+    VennProgressLedger.ensureRun(runId, twoCircleSpecs.keys + threeCircleSpecs.keys)
+    if (questionId in VennProgressLedger.mcOnlyIds) return
     val saved = VennProgressLedger.attempts[questionId] ?: LockedVennAttempt()
 
     val spec2 = twoCircleSpecs[questionId]
