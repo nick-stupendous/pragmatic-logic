@@ -1,5 +1,7 @@
 package foss.pragmaticlogic.app.ui.components
 
+import androidx.compose.ui.draw.clipToBounds
+
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -61,6 +63,7 @@ fun Venn2DiagramCanvas(
 
     Canvas(
         modifier = modifier
+            .clipToBounds()
             .fillMaxWidth()
             .aspectRatio(1.05f)
             .then(if (interactive) Modifier.pointerInput(onRegionTap) {
@@ -136,6 +139,7 @@ fun Venn3DiagramCanvas(
 
     Canvas(
         modifier = modifier
+            .clipToBounds()
             .fillMaxWidth()
             .aspectRatio(1.0f)
             .then(if (interactive) Modifier.pointerInput(onRegionTap) {
@@ -255,24 +259,37 @@ private fun DrawScope.drawXMarker(
     drawLine(color, Offset(cx - half, cy + half), Offset(cx + half, cy - half), strokeWidth = stroke)
 }
 
-private fun DrawScope.drawBottomVennLabels(
-    labels: List<String>,
-    color: Color,
-) {
-    val count = labels.size
-    if (count == 0) return
-    val textPx = (min(size.width, size.height) * 0.085f).coerceAtLeast(28f)
-    val y = size.height - textPx * 0.35f
-    drawIntoCanvas { canvas ->
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = color.toArgb()
-            textSize = textPx
-            textAlign = Paint.Align.CENTER
+private fun DrawScope.drawBottomVennLabels(labels: List<String>, labelColor: Color = Color.White) {
+    val sx = size.width / 700f
+    val sy = size.height / 700f
+    val scale = minOf(sx, sy)
+    val ox = (size.width - 700f * scale) / 2f
+    val oy = (size.height - 700f * scale) / 2f
+    val anchors = if (labels.size == 2) {
+        listOf(
+            (ox + 215f * scale) to (oy + 336f * scale),
+            (ox + 485f * scale) to (oy + 336f * scale),
+        )
+    } else {
+        listOf(
+            (ox + 205f * scale) to (oy + 245f * scale),
+            (ox + 495f * scale) to (oy + 245f * scale),
+            (ox + 350f * scale) to (oy + 495f * scale),
+        )
+    }
+    drawContext.canvas.nativeCanvas.apply {
+        val paint = android.graphics.Paint().apply {
+            color = labelColor.toArgb()
+            textAlign = android.graphics.Paint.Align.CENTER
+            textSize = 42f * scale
             isFakeBoldText = true
+            isAntiAlias = true
         }
+        val fm = paint.fontMetrics
+        val dy = -(fm.ascent + fm.descent) / 2f
         labels.forEachIndexed { idx, label ->
-            val x = size.width * (idx + 1f) / (count + 1f)
-            canvas.nativeCanvas.drawText(label, x, y, paint)
+            val (lx, ly) = anchors[idx]
+            drawText(label, lx, ly + dy, paint)
         }
     }
 }
