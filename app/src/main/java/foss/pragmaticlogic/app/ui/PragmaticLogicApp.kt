@@ -390,6 +390,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
 
         Text(item.unit, style = MaterialTheme.typography.labelLarge)
         Text(item.prompt, style = MaterialTheme.typography.bodyLarge)
+        foss.pragmaticlogic.app.ui.components.DrillVennAttachment(questionId = item.id)
         opts.forEachIndexed { i, label ->
             ChoiceShineButton(
                 label = label,
@@ -413,7 +414,6 @@ private fun DrillScreen(store: LocalPrefsStore) {
             )
         }
         feedback?.let { Text(it) }
-        foss.pragmaticlogic.app.ui.components.DrillVennAttachment(questionId = item.id)
     }
 }
 
