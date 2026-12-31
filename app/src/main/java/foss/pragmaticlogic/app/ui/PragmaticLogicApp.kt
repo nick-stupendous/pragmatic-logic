@@ -406,6 +406,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
         Text(item.prompt, style = MaterialTheme.typography.bodyLarge)
         foss.pragmaticlogic.app.ui.components.DrillVennAttachment(
             questionId = item.id,
+            runId = runId,
             onScore = { pts ->
                 val clamped = pts.coerceIn(0.0, 1.0)
                 scoreBySlot[slot] = clamped
