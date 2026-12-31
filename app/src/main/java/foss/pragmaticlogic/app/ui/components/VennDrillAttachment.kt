@@ -40,6 +40,12 @@ private data class Expected3(
     val note: String,
 )
 
+private fun scoreVenn(diagramMatched: Boolean, verdictCorrect: Boolean): Double = when {
+    diagramMatched -> 1.0
+    verdictCorrect -> 0.5
+    else -> 0.25
+}
+
 private val twoCircleSpecs = mapOf(
     "q061" to Expected2(
         xRegions = setOf(VennRegion2.S_AND_P),
@@ -149,6 +155,7 @@ fun DrillVennAttachment(
         var userXs by remember(questionId) { mutableStateOf(emptySet<VennRegion2>()) }
         var diagramFeedback by remember(questionId) { mutableStateOf<String?>(null) }
         var statusFeedback by remember(questionId) { mutableStateOf<String?>(null) }
+        var diagramMatched by remember(questionId) { mutableStateOf(false) }
 
         val state2 = VennState2(
             shaded = userShaded,
@@ -182,11 +189,13 @@ fun DrillVennAttachment(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
-                    val ok = userShaded == spec2.shaded && userXs == spec2.xRegions
-                    diagramFeedback = if (ok) {
-                        "Diagram matches. Now pick Valid / Invalid / Existential below."
-                    } else {
-                        "Adjust shading/X marks: ${spec2.note}"
+                    val hasMarks = userShaded.isNotEmpty() || userXs.isNotEmpty()
+                    val ok = hasMarks && userShaded == spec2.shaded && userXs == spec2.xRegions
+                    diagramMatched = ok
+                    diagramFeedback = when {
+                        ok -> "Diagram matches (1.0 pt). Now pick Valid / Invalid / Existential below."
+                        !hasMarks -> "No shading or X entered (0.5 pt if verdict right, 0.25 pt if wrong). ${spec2.note}"
+                        else -> "Adjust shading/X marks (0.5 pt if verdict right, 0.25 pt if wrong): ${spec2.note}"
                     }
                 }) {
                     Text("Check Diagram")
@@ -194,6 +203,7 @@ fun DrillVennAttachment(
                 OutlinedButton(onClick = {
                     userShaded = emptySet()
                     userXs = emptySet()
+                    diagramMatched = false
                     diagramFeedback = null
                     statusFeedback = null
                 }) {
@@ -208,10 +218,11 @@ fun DrillVennAttachment(
                 spec2.statusOptions.forEach { label ->
                     OutlinedButton(onClick = {
                         val ok = label == spec2.correctStatus
+                        val pts = scoreVenn(diagramMatched = diagramMatched, verdictCorrect = ok)
                         statusFeedback = if (ok) {
-                            "$label — Correct. ${spec2.note}"
+                            "$label — Correct (Score: $pts pt). ${spec2.note}"
                         } else {
-                            "Expected $label? Check again: ${spec2.correctStatus}. ${spec2.note}"
+                            "Expected ${spec2.correctStatus} (Score: $pts pt). ${spec2.note}"
                         }
                     }) {
                         Text(label)
@@ -229,6 +240,7 @@ fun DrillVennAttachment(
         var userBounds by remember(questionId) { mutableStateOf(emptySet<BoundaryArc3>()) }
         var diagramFeedback by remember(questionId) { mutableStateOf<String?>(null) }
         var statusFeedback by remember(questionId) { mutableStateOf<String?>(null) }
+        var diagramMatched by remember(questionId) { mutableStateOf(false) }
 
         val state3 = VennState3(
             shaded = userShaded,
@@ -267,11 +279,13 @@ fun DrillVennAttachment(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
-                    val ok = userShaded == spec3.shaded && userBounds == spec3.xBoundaries
-                    diagramFeedback = if (ok) {
-                        "Diagram matches. Now pick Valid / Invalid / Existential below."
-                    } else {
-                        "Adjust shading/X marks: ${spec3.note}"
+                    val hasMarks = userShaded.isNotEmpty() || userBounds.isNotEmpty()
+                    val ok = hasMarks && userShaded == spec3.shaded && userBounds == spec3.xBoundaries
+                    diagramMatched = ok
+                    diagramFeedback = when {
+                        ok -> "Diagram matches (1.0 pt). Now pick Valid / Invalid / Existential below."
+                        !hasMarks -> "No shading or X entered (0.5 pt if verdict right, 0.25 pt if wrong). ${spec3.note}"
+                        else -> "Adjust shading/X marks (0.5 pt if verdict right, 0.25 pt if wrong): ${spec3.note}"
                     }
                 }) {
                     Text("Check Diagram")
@@ -279,6 +293,7 @@ fun DrillVennAttachment(
                 OutlinedButton(onClick = {
                     userShaded = emptySet()
                     userBounds = emptySet()
+                    diagramMatched = false
                     diagramFeedback = null
                     statusFeedback = null
                 }) {
@@ -293,10 +308,11 @@ fun DrillVennAttachment(
                 spec3.statusOptions.forEach { label ->
                     OutlinedButton(onClick = {
                         val ok = label == spec3.correctStatus
+                        val pts = scoreVenn(diagramMatched = diagramMatched, verdictCorrect = ok)
                         statusFeedback = if (ok) {
-                            "$label — Correct. ${spec3.note}"
+                            "$label — Correct (Score: $pts pt). ${spec3.note}"
                         } else {
-                            "Expected ${spec3.correctStatus}. ${spec3.note}"
+                            "Expected ${spec3.correctStatus} (Score: $pts pt). ${spec3.note}"
                         }
                     }) {
                         Text(label)
