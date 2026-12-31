@@ -153,33 +153,40 @@ fun DrillVennAttachment(
                 text = "Step 1 — Shade or place X first (locks on first Check). Scoring: 1.0 exact, 0.5 verdict only, 0.25 mark penalty/wrong.",
                 style = MaterialTheme.typography.labelMedium,
             )
-            Venn2DiagramCanvas(
-                state = state2,
-                onRegionTap = { region ->
-                    if (!saved.diagramChecked && region != VennRegion2.OUTSIDE) {
-                        val nextShaded: Set<VennRegion2>
-                        val nextXs: Set<VennRegion2>
-                        when {
-                            region !in saved.shaded2 && region !in saved.xs2 -> {
-                                nextShaded = saved.shaded2 + region
-                                nextXs = saved.xs2
+            if (!saved.diagramChecked) {
+                Venn2DiagramCanvas(
+                    state = state2,
+                    onRegionTap = { region ->
+                        if (region != VennRegion2.OUTSIDE) {
+                            val nextShaded: Set<VennRegion2>
+                            val nextXs: Set<VennRegion2>
+                            when {
+                                region !in saved.shaded2 && region !in saved.xs2 -> {
+                                    nextShaded = saved.shaded2 + region
+                                    nextXs = saved.xs2
+                                }
+                                region in saved.shaded2 -> {
+                                    nextShaded = saved.shaded2 - region
+                                    nextXs = saved.xs2 + region
+                                }
+                                else -> {
+                                    nextShaded = saved.shaded2
+                                    nextXs = saved.xs2 - region
+                                }
                             }
-                            region in saved.shaded2 -> {
-                                nextShaded = saved.shaded2 - region
-                                nextXs = saved.xs2 + region
-                            }
-                            else -> {
-                                nextShaded = saved.shaded2
-                                nextXs = saved.xs2 - region
-                            }
+                            VennProgressLedger.attempts[questionId] = saved.copy(
+                                shaded2 = nextShaded,
+                                xs2 = nextXs,
+                            )
                         }
-                        VennProgressLedger.attempts[questionId] = saved.copy(
-                            shaded2 = nextShaded,
-                            xs2 = nextXs,
-                        )
-                    }
-                },
-            )
+                    },
+                )
+            } else {
+                Text(
+                    text = "Locked marks — Shade: ${saved.shaded2.joinToString().ifEmpty { "none" }} · X: ${saved.xs2.joinToString().ifEmpty { "none" }}",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     enabled = !saved.diagramChecked,
@@ -291,7 +298,14 @@ fun DrillVennAttachment(
                 text = "Step 1 — Toggle premise shading or boundary X first (locks on first Check). Scoring: 1.0 exact, 0.5 verdict only, 0.25 mark penalty/wrong.",
                 style = MaterialTheme.typography.labelMedium,
             )
-            Venn3DiagramCanvas(state = state3)
+            if (!saved.diagramChecked) {
+                Venn3DiagramCanvas(state = state3)
+            } else {
+                Text(
+                    text = "Locked marks — Shade: ${saved.shaded3.joinToString().ifEmpty { "none" }} · X: ${saved.bounds3.joinToString().ifEmpty { "none" }}",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
