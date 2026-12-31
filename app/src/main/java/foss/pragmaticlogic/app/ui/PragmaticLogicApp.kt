@@ -225,15 +225,14 @@ private fun DrillScreen(store: LocalPrefsStore) {
         ) {
             Text("Previous")
         }
-        if (finished) {
-            Card {
-                Text(
-                    text = "$doneCount/$totalCount",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-        } else {
+        Card {
+            Text(
+                text = "$doneCount/$totalCount",
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        if (!finished) {
             Button(onClick = { goRandomNext() }) {
                 Text("Next")
             }
@@ -252,7 +251,7 @@ private fun DrillScreen(store: LocalPrefsStore) {
                 )
                 if (wrongCount > 0) {
                     Text(
-                        text = "even the most brilliant and analytical minds made mistakes, to get to where they are at today",
+                        text = "even the most brilliant and analytical minds made mistakes, to get to where they are at today.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
