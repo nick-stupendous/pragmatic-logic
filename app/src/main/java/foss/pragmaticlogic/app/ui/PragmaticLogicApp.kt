@@ -184,6 +184,12 @@ private fun DrillScreen(store: LocalPrefsStore) {
                     text = "Congrats, Now You Can Analyze Human and Linguistical Errors Like Freud, and Can Think Like Aristotle",
                     style = MaterialTheme.typography.titleMedium,
                 )
+                if (wrongCount >= 5) {
+                    Text(
+                        text = "even the most brilliant and analytical minds made mistakes, to get to where they are at today",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 Text(
                     text = "Right: ${rightSlots.size} / $totalCount · Wrong: $wrongCount",
                     style = MaterialTheme.typography.bodyMedium,
