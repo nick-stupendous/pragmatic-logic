@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -141,7 +140,7 @@ private fun HomeScreen(store: LocalPrefsStore, onStartDrill: () -> Unit) {
 @Composable
 private fun DrillScreen(store: LocalPrefsStore) {
     androidx.compose.foundation.layout.Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
     val bank = remember { LogicQuestionBank.questions }
